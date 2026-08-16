@@ -5,8 +5,9 @@
 
 ## Active — git remote
 
-- Initializing git and pushing to https://github.com/Otterdays/The-Last-Likeness
-- Adding `target/` to `.gitignore` so Cargo artifacts are not committed.
+- Repo initialized on `main` (`525eef8`) and pushed to
+  https://github.com/Otterdays/The-Last-Likeness
+- `origin` tracks `origin/main`. `target/` and `node_modules` stay gitignored.
 
 ## Active — source of truth links
 
