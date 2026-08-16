@@ -1,0 +1,30 @@
+[package]
+name = "bun-rust-game"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "bun_rust_game"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bun-rust-game"
+path = "src/main.rs"
+
+[[bin]]
+name = "map-builder"
+path = "tools/map_builder/main.rs"
+
+[dependencies]
+bevy = "0.14.0"
+bevy-yoleck = { version = "0.22", features = ["vpeol_3d"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Enable high optimizations for dependencies (like Bevy itself) in dev mode,
+# which makes the game run at full speed while compile times remain fast.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
