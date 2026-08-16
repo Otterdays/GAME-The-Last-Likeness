@@ -23,7 +23,56 @@ When beginning any new task or project:
 2. If applicable, invoke `/caveman` before proceeding with other work
 3. Document the outcome of `/caveman` usage
 4. Read `docs/SUMMARY.md` then `docs/SOURCE_OF_TRUTH.md` for official URLs
-5. Proceed with remaining task steps
+5. For any player-facing feature, content type, or fantasy change, read
+   `docs/STORY_SYSTEMS.md` and follow its design gate (ask unless SHIPPED or
+   explicitly requested). Do not invent systems, lore names, or jobs into code.
+6. Proceed with remaining task steps
+7. Before leaving any stub, placeholder, or half-wired surface, apply the WIP badge
+   rule below. A silent fake is a bug.
+
+## Design gate
+
+`docs/STORY_SYSTEMS.md` is the purpose / systems bible. Tags:
+
+- SHIPPED — may fix or harden
+- INTENT / PROPOSED / OPEN — describe and ask; do not implement
+- APPROVED still needs an explicit "build this" from the user
+- REJECTED — do not revive unless the user brings it back
+
+After a user decision, amend that file. Do not delete old intent.
+
+## Incomplete / placeholder surfaces (WIP)
+
+If a player, map-builder user, or later agent could mistake unfinished work for a
+working feature, mark it **WIP** where they will see it. Comments alone are not
+enough for anything on screen.
+
+**Must badge** (visible `[WIP]` on the label the human reads):
+
+- Buttons, menu rows, HUD text, inspector titles, palette entries that do not do
+  the thing they imply
+- Settings that do not apply, or apply but do not persist, if the UI still looks live
+- Empty or fake inventory, equipment, lists, stats, or world props that look real
+- Interactables, doors, walls, or gizmos that look complete but are collision/logic stubs
+- Docs or UI copy that describe a feature as present when it is not shipped
+
+**Must badge** (code / docs when the surface is not player-visible):
+
+- `// [WIP: <what is fake and what is left>]` on the stub
+- `**WIP**` on the doc heading
+- Keep the literal token `WIP` (uppercase) so it is greppable
+
+**Do not:**
+
+- Ship a silent stub that looks finished
+- Leave placeholder art, UI, or data unmarked "because it is temporary"
+- Tag a system **SHIPPED** in `docs/STORY_SYSTEMS.md` while it still has WIP marks
+- Hide incompleteness only in SCRATCHPAD
+
+**When removing WIP:**
+
+- Strip the badge only after the thing works end-to-end for the player or builder
+- Grep the repo for `WIP` before claiming a slice is done
 
 ## Online lookup flow
 
@@ -42,3 +91,4 @@ crates.io, docs.rs, Bun, RustSec/OSV, Blender/glTF).
 - Ensure `/caveman` reference reflects the current best practice
 - Keep `docs/SOURCE_OF_TRUTH.md` current whenever lookup sources change
 - Update this file whenever skill priorities change or new skills are added
+- Keep the WIP badge rule in this file; do not weaken it to "comment only"

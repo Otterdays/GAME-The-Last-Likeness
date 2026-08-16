@@ -1,5 +1,6 @@
 use crate::bindings::{InputAction, KeyBindings};
 use crate::constants::*;
+use crate::equipment::{EquipmentMenuOpen, GearVisual, ItemId};
 use crate::types::{
     CameraModeSetting, GameEntity, GameSettings, MainCamera, Player, PlayerModel, ScreenShake,
     Shield, Sword,
@@ -118,7 +119,27 @@ fn part(
     material: Handle<StandardMaterial>,
     transform: Transform,
 ) {
-    parent.spawn((
+    spawn_part(parent, mesh, material, transform, None);
+}
+
+fn gear_part(
+    parent: &mut ChildBuilder,
+    mesh: Handle<Mesh>,
+    material: Handle<StandardMaterial>,
+    transform: Transform,
+    item: ItemId,
+) {
+    spawn_part(parent, mesh, material, transform, Some(item));
+}
+
+fn spawn_part(
+    parent: &mut ChildBuilder,
+    mesh: Handle<Mesh>,
+    material: Handle<StandardMaterial>,
+    transform: Transform,
+    gear: Option<ItemId>,
+) {
+    let mut entity = parent.spawn((
         PbrBundle {
             mesh,
             material,
@@ -127,6 +148,9 @@ fn part(
         },
         PlayerModel,
     ));
+    if let Some(item) = gear {
+        entity.insert(GearVisual(item));
+    }
 }
 
 /// Nintendo-chibi fighter: giant head, stubby tan body, brown hair, loincloth only.
@@ -417,73 +441,84 @@ fn spawn_body(parent: &mut ChildBuilder, meshes: &mut ResMut<Assets<Mesh>>, mats
 }
 
 fn spawn_loincloth(parent: &mut ChildBuilder, meshes: &mut ResMut<Assets<Mesh>>, mats: &ChibiMats) {
+    let cloth = ItemId::LinenLoincloth;
     // Leather cord around the waist
-    part(
+    gear_part(
         parent,
         meshes.add(Torus::new(0.155, 0.175)),
         mats.cord.clone(),
         Transform::from_xyz(0.0, 0.33, 0.0)
             .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2))
             .with_scale(Vec3::new(1.05, 1.0, 0.55)),
+        cloth,
     );
     // Hip knot + gold ring clasp
-    part(
+    gear_part(
         parent,
         meshes.add(Sphere::new(0.035)),
         mats.cord.clone(),
         Transform::from_xyz(0.12, 0.33, -0.14),
+        cloth,
     );
-    part(
+    gear_part(
         parent,
         meshes.add(Torus::new(0.018, 0.028)),
         mats.gold.clone(),
         Transform::from_xyz(0.12, 0.33, -0.155).with_rotation(Quat::from_rotation_y(0.4)),
+        cloth,
     );
     // Front flap covering junk
-    part(
+    gear_part(
         parent,
         meshes.add(Cuboid::new(0.13, 0.18, 0.035)),
         mats.cloth.clone(),
         Transform::from_xyz(0.0, 0.24, -0.13).with_rotation(Quat::from_rotation_x(-0.08)),
+        cloth,
     );
-    part(
+    gear_part(
         parent,
         meshes.add(Cuboid::new(0.05, 0.16, 0.02)),
         mats.cloth_fold.clone(),
         Transform::from_xyz(-0.03, 0.24, -0.145),
+        cloth,
     );
     // Back flap covering ass
-    part(
+    gear_part(
         parent,
         meshes.add(Cuboid::new(0.16, 0.17, 0.035)),
         mats.cloth.clone(),
         Transform::from_xyz(0.0, 0.24, 0.13).with_rotation(Quat::from_rotation_x(0.10)),
+        cloth,
     );
-    part(
+    gear_part(
         parent,
         meshes.add(Cuboid::new(0.05, 0.15, 0.02)),
         mats.cloth_fold.clone(),
         Transform::from_xyz(0.03, 0.24, 0.145),
+        cloth,
     );
     // Crotch wrap so the cloth actually goes between the legs
-    part(
+    gear_part(
         parent,
         meshes.add(Cuboid::new(0.07, 0.04, 0.22)),
         mats.cloth_fold.clone(),
         Transform::from_xyz(0.0, 0.175, 0.0),
+        cloth,
     );
     // Cord tails hanging off the knot
-    part(
+    gear_part(
         parent,
         meshes.add(Capsule3d::new(0.012, 0.10)),
         mats.cord.clone(),
         Transform::from_xyz(0.14, 0.26, -0.14).with_rotation(Quat::from_rotation_z(-0.35)),
+        cloth,
     );
-    part(
+    gear_part(
         parent,
         meshes.add(Capsule3d::new(0.012, 0.08)),
         mats.cord.clone(),
         Transform::from_xyz(0.10, 0.25, -0.15).with_rotation(Quat::from_rotation_z(0.25)),
+        cloth,
     );
 }
 
@@ -628,6 +663,7 @@ pub fn spawn_player_weapons(
                     .with_rotation(Quat::from_rotation_x(-0.8) * Quat::from_rotation_z(0.3)),
             ),
             Sword,
+            GearVisual(ItemId::TrainingSword),
         ))
         .with_children(|pivot| {
             pivot.spawn(PbrBundle {
@@ -667,6 +703,7 @@ pub fn spawn_player_weapons(
         .spawn((
             SpatialBundle::from_transform(Transform::from_translation(SHIELD_HAND_REST_POS)),
             Shield,
+            GearVisual(ItemId::TrainingShield),
         ))
         .with_children(|pivot| {
             pivot.spawn(PbrBundle {
@@ -701,8 +738,12 @@ pub fn player_movement(
     mouse_input: Res<ButtonInput<MouseButton>>,
     bindings: Res<KeyBindings>,
     time: Res<Time>,
+    open: Res<EquipmentMenuOpen>,
     mut query: Query<(&mut Player, &mut Transform)>,
 ) {
+    if open.0 {
+        return;
+    }
     if let Ok((mut player, mut transform)) = query.get_single_mut() {
         let mut direction = Vec3::ZERO;
         let forward = transform.forward();
@@ -784,8 +825,12 @@ pub fn camera_toggle(
     key_input: Res<ButtonInput<KeyCode>>,
     mouse_input: Res<ButtonInput<MouseButton>>,
     bindings: Res<KeyBindings>,
+    open: Res<EquipmentMenuOpen>,
     mut query: Query<&mut Player>,
 ) {
+    if open.0 {
+        return;
+    }
     if bindings.just_pressed(InputAction::ToggleCamera, &key_input, &mouse_input) {
         if let Ok(mut player) = query.get_single_mut() {
             player.camera_mode = match player.camera_mode {
@@ -840,7 +885,7 @@ pub fn update_camera(
 
 pub fn toggle_player_visibility(
     player_query: Query<&Player, Changed<Player>>,
-    mut model_query: Query<&mut Visibility, With<PlayerModel>>,
+    mut model_query: Query<&mut Visibility, (With<PlayerModel>, Without<GearVisual>)>,
 ) {
     if let Ok(player) = player_query.get_single() {
         let visibility = match player.camera_mode {

@@ -98,6 +98,18 @@ pub const PROP_CRATE: Color = Color::srgb(0.50, 0.32, 0.16);
 pub const TILE_SIZE: f32 = 2.0;
 pub const GRID_HALF_SIZE: i32 = 20;
 
+/// Stylized sun disc, corona, and key light
+pub const SUN_CORE: Color = Color::srgb(1.0, 0.98, 0.90);
+pub const SUN_PHOTOSPHERE: Color = Color::srgb(1.0, 0.78, 0.28);
+pub const SUN_CORONA: Color = Color::srgb(1.0, 0.52, 0.16);
+pub const SUN_FLARE: Color = Color::srgb(1.0, 0.84, 0.48);
+pub const SUN_RING: Color = Color::srgb(1.0, 0.72, 0.32);
+pub const SUN_LIGHT: Color = Color::srgb(1.0, 0.94, 0.82);
+pub const SUN_AMBIENT: Color = Color::srgb(1.0, 0.93, 0.84);
+pub const SKY_CLEAR: Color = Color::srgb(0.38, 0.60, 0.88);
+pub const SUN_DEFAULT_RADIUS: f32 = 5.5;
+pub const SUN_DEFAULT_ILLUMINANCE: f32 = 22_000.0;
+
 // Dummy Materials
 pub const WOOD_MAT: Color = Color::srgb(0.42, 0.28, 0.13);
 pub const WOOD_DARK: Color = Color::srgb(0.30, 0.20, 0.10);

@@ -1,43 +1,55 @@
 use crate::bindings::{InputAction, KeyBindings};
-use crate::types::{GameEntity, GameSettings, MainCamera, Player, PlayerHealthBar, ScreenShake};
+use crate::constants::{SKY_CLEAR, SUN_AMBIENT};
+use crate::equipment::EquipmentMenuOpen;
+use crate::types::{GameEntity, MainCamera, Player, PlayerHealthBar, ScreenShake};
+use bevy::core_pipeline::bloom::BloomSettings;
+use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::prelude::*;
 use bevy::window::CursorGrabMode;
 
-pub fn setup_game(
-    mut commands: Commands,
-    mut windows: Query<&mut Window>,
-    settings: Res<GameSettings>,
-) {
+pub fn setup_game(mut commands: Commands, mut windows: Query<&mut Window>) {
     let Ok(mut window) = windows.get_single_mut() else {
         return;
     };
     window.cursor.grab_mode = CursorGrabMode::Locked;
     window.cursor.visible = false;
 
+    commands.insert_resource(ClearColor(SKY_CLEAR));
+    commands.insert_resource(AmbientLight {
+        color: SUN_AMBIENT,
+        brightness: 260.0,
+    });
+    spawn_game_camera(&mut commands);
+    spawn_health_ui(&mut commands);
+}
+
+fn spawn_game_camera(commands: &mut Commands) {
     commands.spawn((
-        DirectionalLightBundle {
-            directional_light: DirectionalLight {
-                shadows_enabled: settings.shadows,
-                illuminance: 10_000.0,
+        Camera3dBundle {
+            camera: Camera {
+                hdr: true,
                 ..default()
             },
-            transform: Transform {
-                translation: Vec3::new(10.0, 20.0, 10.0),
-                rotation: Quat::from_rotation_x(-1.0) * Quat::from_rotation_y(0.5),
-                ..default()
-            },
+            tonemapping: Tonemapping::TonyMcMapface,
             ..default()
         },
+        BloomSettings {
+            intensity: 0.28,
+            ..BloomSettings::OLD_SCHOOL
+        },
+        FogSettings {
+            color: Color::srgba(0.52, 0.70, 0.90, 1.0),
+            directional_light_color: Color::srgba(1.0, 0.92, 0.72, 0.38),
+            directional_light_exponent: 22.0,
+            falloff: FogFalloff::from_visibility_colors(
+                120.0,
+                Color::srgb(0.42, 0.60, 0.84),
+                Color::srgb(1.0, 0.93, 0.76),
+            ),
+        },
+        MainCamera,
         GameEntity,
     ));
-
-    commands.insert_resource(AmbientLight {
-        color: Color::WHITE,
-        brightness: 400.0,
-    });
-
-    commands.spawn((Camera3dBundle::default(), MainCamera, GameEntity));
-    spawn_health_ui(&mut commands);
 }
 
 fn spawn_health_ui(commands: &mut Commands) {
@@ -91,8 +103,12 @@ pub fn handle_cursor_grab(
     mouse_button_input: Res<ButtonInput<MouseButton>>,
     key_input: Res<ButtonInput<KeyCode>>,
     bindings: Res<KeyBindings>,
+    open: Res<EquipmentMenuOpen>,
     mut windows: Query<&mut Window>,
 ) {
+    if open.0 {
+        return;
+    }
     let Ok(mut window) = windows.get_single_mut() else {
         return;
     };

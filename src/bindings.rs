@@ -11,11 +11,12 @@ pub enum InputAction {
     Attack,
     Block,
     UnlockCursor,
+    Equipment,
     Fullscreen,
 }
 
 impl InputAction {
-    pub const ALL: [InputAction; 10] = [
+    pub const ALL: [InputAction; 11] = [
         InputAction::MoveForward,
         InputAction::MoveBack,
         InputAction::MoveLeft,
@@ -25,6 +26,7 @@ impl InputAction {
         InputAction::Block,
         InputAction::ToggleCamera,
         InputAction::UnlockCursor,
+        InputAction::Equipment,
         InputAction::Fullscreen,
     ];
 
@@ -39,6 +41,7 @@ impl InputAction {
             InputAction::Block => "Block",
             InputAction::ToggleCamera => "Camera",
             InputAction::UnlockCursor => "Unlock Cursor",
+            InputAction::Equipment => "Equipment",
             InputAction::Fullscreen => "Fullscreen",
         }
     }
@@ -91,6 +94,7 @@ pub struct KeyBindings {
     pub attack: Binding,
     pub block: Binding,
     pub unlock_cursor: Binding,
+    pub equipment: Binding,
     pub fullscreen: Binding,
     pub capturing: Option<InputAction>,
     pub capture_armed: bool,
@@ -108,6 +112,7 @@ impl Default for KeyBindings {
             attack: Binding::Mouse(MouseButton::Left),
             block: Binding::Mouse(MouseButton::Right),
             unlock_cursor: Binding::Key(KeyCode::Escape),
+            equipment: Binding::Key(KeyCode::KeyI),
             fullscreen: Binding::Key(KeyCode::F12),
             capturing: None,
             capture_armed: false,
@@ -127,6 +132,7 @@ impl KeyBindings {
             InputAction::Attack => self.attack,
             InputAction::Block => self.block,
             InputAction::UnlockCursor => self.unlock_cursor,
+            InputAction::Equipment => self.equipment,
             InputAction::Fullscreen => self.fullscreen,
         }
     }
@@ -142,6 +148,7 @@ impl KeyBindings {
             InputAction::Attack => self.attack = binding,
             InputAction::Block => self.block = binding,
             InputAction::UnlockCursor => self.unlock_cursor = binding,
+            InputAction::Equipment => self.equipment = binding,
             InputAction::Fullscreen => self.fullscreen = binding,
         }
     }

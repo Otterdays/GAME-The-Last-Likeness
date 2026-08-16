@@ -5,6 +5,7 @@ use bevy_yoleck::vpeol::prelude::*;
 use bun_rust_game::bindings::{capture_rebind, InputAction, KeyBindings};
 use bun_rust_game::combat;
 use bun_rust_game::constants::GAME_TITLE;
+use bun_rust_game::equipment::{self, EquipmentMenuOpen, Loadout};
 use bun_rust_game::game;
 use bun_rust_game::map::{self, loading, PopulateMode};
 use bun_rust_game::menu;
@@ -15,6 +16,8 @@ fn main() {
     let mut app = App::new();
     app.init_resource::<GameSettings>()
         .init_resource::<KeyBindings>()
+        .init_resource::<Loadout>()
+        .init_resource::<EquipmentMenuOpen>()
         .insert_resource(PopulateMode::Game)
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
@@ -48,11 +51,28 @@ fn main() {
         )
         .add_systems(
             OnEnter(GameState::InGame),
-            (game::setup_game, loading::load_training_ground),
+            (
+                game::setup_game,
+                loading::load_training_ground,
+                equipment::reset_session,
+            ),
         )
         .add_systems(
             Update,
             loading::fail_on_level_load_error.run_if(in_state(GameState::InGame)),
+        )
+        .add_systems(
+            Update,
+            (
+                game::handle_cursor_grab,
+                equipment::toggle_menu,
+                equipment::slot_clicks,
+                equipment::bag_clicks,
+                equipment::refresh_ui,
+                equipment::sync_gear_visibility,
+            )
+                .chain()
+                .run_if(in_state(GameState::InGame)),
         )
         .add_systems(
             Update,
@@ -62,7 +82,6 @@ fn main() {
                 player::camera_toggle,
                 player::update_camera,
                 player::toggle_player_visibility,
-                game::handle_cursor_grab,
                 game::screen_shake_decay,
                 game::update_health_ui,
                 combat::player_combat_input,

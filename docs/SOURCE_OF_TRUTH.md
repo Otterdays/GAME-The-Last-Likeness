@@ -86,6 +86,7 @@ Do not treat these as internet sources. They are the in-repo start path:
 - `docs/SBOM.md` — locked dependency versions
 - `docs/SCRATCHPAD.md` — active work
 - `docs/STYLE_GUIDE.md` — conventions
+- `docs/STORY_SYSTEMS.md` — purpose, fantasy, systems tags, design gate
 - `docs/MAP_PIPELINE.md` — level files and builder
 - `docs/ARCHITECTURE.md` — runtime shape
 - `agents.md` — agent skill order and this lookup flow

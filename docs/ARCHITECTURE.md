@@ -3,6 +3,17 @@
 
 **Updated:** 2026-08-15
 
+[AMENDED 2026-08-15]: World Maker includes Skelly, an overlay-camera mascot
+(render layer 1, bottom-right viewport). Speech UI is egui. He is not a level entity.
+
+[AMENDED 2026-08-15]: Map builder chrome is World Maker (`tools/map_builder/ui.rs` +
+`theme.rs`): HUD bars, Help, palette spawns via `YoleckDirective`, gilt egui visuals.
+Yoleck's Level Editor window still owns open/save.
+
+[AMENDED 2026-08-15]: Play lighting is a Yoleck `Sun` in the level (`src/map/sun.rs`).
+`game.rs` sets sky clear color, warm ambient, HDR bloom, and fog. It no longer spawns a
+hardcoded directional light. The map builder still has its own fill light.
+
 [AMENDED 2026-08-15]: The crate is now a library plus two binaries. `src/map/` loads
 `assets/levels/training_ground.yol` on Play. `tools/map_builder` edits those files.
 `OnExit(InGame)` despawns `GameEntity` roots so Play can be used again without
@@ -23,6 +34,8 @@ flowchart LR
 
 There is currently no transition from `InGame` back to a menu. Entering `InGame` creates the arena,
 player, dummies, lighting, camera, and HUD as entities marked with `GameEntity`.
+[AMENDED 2026-08-15]: Arena, dummies, player spawn, and sun come from the Yoleck level.
+`setup_game` adds camera, HUD, ambient, and sky. The sun entity adds the directional key light.
 
 ## Module responsibilities
 
@@ -59,6 +72,9 @@ flowchart TD
 editor). Terrain, dummies, and the player spawn come from the Yoleck level file.
 `game.rs` now only sets lighting, camera, HUD, and cursor. Dummy visuals live in
 `src/dummy.rs`. The map builder binary is `tools/map_builder/main.rs`.
+[AMENDED 2026-08-15]: `src/map/sun.rs` populates the `Sun` type. Play-mode directional
+light is a child of that entity. Editor populate skips that light so the builder fill
+light stays.
 
 ## Input and combat flow
 
@@ -83,6 +99,8 @@ The game currently uses procedural Bevy meshes, standard materials, default font
 art assets. Player parts and training dummies are assembled as child entities.
 
 [AMENDED 2026-08-15]: Level layout is an external `.yol` asset. Meshes remain procedural in Phase 1.
+[AMENDED 2026-08-15]: The sun is a procedural emissive mesh (disc, corona, rings, flares)
+plus a directional light. Play camera uses HDR, TonyMcMapface tonemapping, bloom, and fog.
 
 ## Map builder
 
@@ -92,6 +110,9 @@ flowchart LR
     LevelFile --> Game[bun-rust-game]
     LevelFile --> Editor[Yoleck editor]
 ```
+
+[AMENDED 2026-08-15]: Skelly is a child of the builder process only (overlay camera +
+egui balloon). The game binary never spawns him. `.yol` files do not mention him.
 
 ## Secondary Bun application
 

@@ -5,6 +5,9 @@ A dual-technology hybrid workspace featuring a high-performance **Rust 3D Action
 
 [AMENDED 2026-08-15]: Maps are authored with `cargo run --bin map-builder` and stored in
 `assets/levels/`. The game loads `training_ground.yol` on Play.
+[AMENDED 2026-08-15]: The builder window is titled World Maker. Press F1 for in-app help.
+[AMENDED 2026-08-15]: World Maker includes Skelly, a corner mascot with map tips.
+He is not a placeable and does not appear in Play.
 
 [AMENDED 2026-08-15]: Current implementation summary:
 
@@ -18,6 +21,8 @@ A dual-technology hybrid workspace featuring a high-performance **Rust 3D Action
 - Current Rust modules also include `bindings.rs`, `constants.rs`, `menu_widgets.rs`, and
   `player.rs`. `map.rs` is currently unused.
 - `Cargo.toml` requests Bevy `0.14.0`; `Cargo.lock` currently resolves `0.14.2`.
+  [AMENDED 2026-08-15]: `src/map.rs` was replaced by `src/map/`. Play loads `training_ground.yol`,
+  including a `Sun` that drives lighting. `src/map/sun.rs` builds the disc and key light.
 
 ---
 
@@ -173,4 +178,7 @@ bun-rust/
 [AMENDED 2026-08-15]: Added `src/bindings.rs` (keybind map + capture). Menu states: MainMenu, Settings, Keybinds.
 
 [AMENDED 2026-08-15]: Removed the Keybinds state. Current menu states are MainMenu and Settings; reusable frame/layout builders live in `src/menu_widgets.rs`.
+
+[AMENDED 2026-08-15]: `src/map/sun.rs` is the sun mesh and play-mode key light. `game.rs` no
+longer builds terrain or a hardcoded sun; those come from `assets/levels/training_ground.yol`.
 

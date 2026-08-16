@@ -1,5 +1,6 @@
 use crate::bindings::{InputAction, KeyBindings};
 use crate::constants::{SHIELD_BLOCK_POS, SHIELD_HAND_REST_POS};
+use crate::equipment::{ItemId, Loadout};
 use crate::types::{
     CombatDummy, DamageNumber, DeathAnimation, GameEntity, Player, ScreenShake, Shield, Sword,
 };
@@ -19,6 +20,7 @@ pub fn player_combat_input(
     mouse_button_input: Res<ButtonInput<MouseButton>>,
     key_input: Res<ButtonInput<KeyCode>>,
     bindings: Res<KeyBindings>,
+    loadout: Res<Loadout>,
     mut query: Query<&mut Player>,
     windows: Query<&Window>,
 ) {
@@ -31,6 +33,7 @@ pub fn player_combat_input(
 
     if let Ok(mut player) = query.get_single_mut() {
         if bindings.just_pressed(InputAction::Attack, &key_input, &mouse_button_input)
+            && loadout.wears(ItemId::TrainingSword)
             && !player.is_swinging
             && !player.is_blocking
         {
@@ -40,6 +43,7 @@ pub fn player_combat_input(
         }
 
         if bindings.pressed(InputAction::Block, &key_input, &mouse_button_input)
+            && loadout.wears(ItemId::TrainingShield)
             && !player.is_swinging
         {
             player.is_blocking = true;
@@ -133,12 +137,16 @@ pub fn melee_hit_detection(
     mut dummy_query: Query<(Entity, &mut CombatDummy, &Transform)>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    loadout: Res<Loadout>,
 ) {
     let Ok((mut player, player_transform)) = player_query.get_single_mut() else {
         return;
     };
 
-    if !player.is_swinging || !(0.35..=0.75).contains(&player.swing_progress) {
+    if !player.is_swinging
+        || !loadout.wears(ItemId::TrainingSword)
+        || !(0.35..=0.75).contains(&player.swing_progress)
+    {
         return;
     }
 

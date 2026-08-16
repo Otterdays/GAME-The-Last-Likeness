@@ -1,9 +1,12 @@
 // [TRACE: MAP_PIPELINE.md]
 pub mod brush;
 pub mod editor;
+pub mod labels;
 pub mod loading;
 pub mod populate;
 pub mod schema;
+pub mod skelly;
+pub mod sun;
 
 use bevy::prelude::*;
 use bevy_yoleck::prelude::*;
@@ -11,7 +14,7 @@ use bevy_yoleck::vpeol::prelude::*;
 
 use crate::map::schema::{
     CombatDummyMarker, DoorMarker, FloorMarker, PlaceableSize, PlaceableSurface, PlayerSpawnMarker,
-    PropMarker, TerrainGrid, WallMarker,
+    PropMarker, SunMarker, SunParams, TerrainGrid, WallMarker,
 };
 
 #[derive(Resource, Clone, Copy, PartialEq, Eq, Debug)]
@@ -65,6 +68,17 @@ pub fn add_map_shared(app: &mut App) {
             .with::<Vpeol3dRotation>()
             .insert_on_init(|| PlayerSpawnMarker)
     });
+    app.add_yoleck_entity_type({
+        YoleckEntityType::new("Sun")
+            .with::<Vpeol3dPosition>()
+            .with::<SunParams>()
+            .insert_on_init(|| SunMarker)
+            .insert_on_init(SunParams::default)
+            .insert_on_init_during_editor(|| Vpeol3dThirdAxisWithKnob {
+                knob_distance: 10.0,
+                knob_scale: 2.4,
+            })
+    });
     app.add_systems(
         YoleckSchedule::Populate,
         (
@@ -75,14 +89,20 @@ pub fn add_map_shared(app: &mut App) {
             populate::populate_prop,
             populate::populate_combat_dummy,
             populate::populate_player_spawn,
+            sun::populate_sun,
         ),
     );
-    app.add_systems(Update, schema::normalize_live_terrain);
+    app.add_systems(
+        Update,
+        (schema::normalize_live_terrain, sun::pulse_sun_glow),
+    );
 }
 
 pub fn add_map_editor(app: &mut App) {
+    app.add_yoleck_edit_system(editor::edit_selection_intro);
     app.add_yoleck_edit_system(editor::edit_terrain);
     app.add_yoleck_edit_system(editor::edit_placeable_size);
     app.add_yoleck_edit_system(editor::edit_placeable_surface);
     app.add_yoleck_edit_system(editor::edit_yaw);
+    app.add_yoleck_edit_system(editor::edit_sun_params);
 }

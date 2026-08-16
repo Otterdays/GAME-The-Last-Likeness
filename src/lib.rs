@@ -2,6 +2,7 @@ pub mod bindings;
 pub mod combat;
 pub mod constants;
 pub mod dummy;
+pub mod equipment;
 pub mod game;
 pub mod map;
 pub mod menu;

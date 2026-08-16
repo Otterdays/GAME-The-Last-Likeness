@@ -10,6 +10,41 @@ pub enum BrushMode {
     Paint,
 }
 
+impl BrushMode {
+    pub const ALL: [(BrushMode, &'static str); 4] = [
+        (Self::Raise, "1"),
+        (Self::Lower, "2"),
+        (Self::Flatten, "3"),
+        (Self::Paint, "4"),
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Raise => "Raise",
+            Self::Lower => "Lower",
+            Self::Flatten => "Flatten",
+            Self::Paint => "Paint",
+        }
+    }
+
+    pub fn hint(self) -> &'static str {
+        match self {
+            Self::Raise => "Lifts tiles. Hold Ctrl and click (or drag).",
+            Self::Lower => "Sinks tiles. Hold Ctrl and click (or drag).",
+            Self::Flatten => "Sets tile height back to 0.",
+            Self::Paint => "Changes grass, dirt, or stone. Height stays.",
+        }
+    }
+
+    pub fn uses_strength(self) -> bool {
+        matches!(self, Self::Raise | Self::Lower)
+    }
+
+    pub fn uses_surface(self) -> bool {
+        matches!(self, Self::Paint)
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BrushSettings {
     pub mode: BrushMode,

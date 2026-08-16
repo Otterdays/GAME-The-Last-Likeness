@@ -62,6 +62,7 @@ mod tests {
         }
         assert!(types.contains(&"Terrain".to_string()));
         assert!(types.contains(&"PlayerSpawn".to_string()));
+        assert!(types.contains(&"Sun".to_string()));
         assert_eq!(
             types.iter().filter(|name| *name == "CombatDummy").count(),
             3
@@ -81,6 +82,13 @@ mod tests {
         assert!(positions.contains(&[0.0, 0.0, -8.0]));
         assert!(positions.contains(&[-5.0, 0.0, -5.0]));
         assert!(positions.contains(&[5.0, 0.0, -5.0]));
+        let sun = entities
+            .iter()
+            .find(|entity| entity[0]["type"] == "Sun")
+            .unwrap();
+        let sun_pos = sun[1]["Vpeol3dPosition"].as_array().unwrap();
+        assert_eq!(sun_pos[1].as_f64().unwrap(), 48.0);
+        assert!(sun[1]["SunParams"]["radius"].as_f64().unwrap() > 0.0);
     }
 
     #[test]

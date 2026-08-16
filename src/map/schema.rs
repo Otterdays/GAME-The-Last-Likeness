@@ -27,6 +27,26 @@ pub enum SurfaceKind {
     Stone,
 }
 
+impl SurfaceKind {
+    pub const ALL: [SurfaceKind; 3] = [Self::Grass, Self::Dirt, Self::Stone];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Grass => "Grass",
+            Self::Dirt => "Dirt",
+            Self::Stone => "Stone",
+        }
+    }
+
+    pub fn rgb(self) -> [u8; 3] {
+        match self {
+            Self::Grass => [89, 166, 89],
+            Self::Dirt => [140, 97, 56],
+            Self::Stone => [148, 145, 135],
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TerrainCell {
     pub height: f32,
@@ -271,6 +291,36 @@ pub struct CombatDummyMarker;
 #[derive(Component, Clone, Copy, Default)]
 pub struct PlayerSpawnMarker;
 
+#[derive(Component, Clone, Copy, Default)]
+pub struct SunMarker;
+
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Component, YoleckComponent)]
+pub struct SunParams {
+    pub radius: f32,
+    pub illuminance: f32,
+}
+
+impl Default for SunParams {
+    fn default() -> Self {
+        Self {
+            radius: crate::constants::SUN_DEFAULT_RADIUS,
+            illuminance: crate::constants::SUN_DEFAULT_ILLUMINANCE,
+        }
+    }
+}
+
+impl SunParams {
+    pub fn validate(&self) -> Result<(), MapError> {
+        if self.radius <= 0.0 {
+            return Err(MapError("sun radius must be positive".into()));
+        }
+        if self.illuminance < 0.0 {
+            return Err(MapError("sun illuminance must be >= 0".into()));
+        }
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -316,5 +366,23 @@ mod tests {
         let back: PlaceableSize = serde_json::from_str(&json).unwrap();
         assert_eq!(size, back);
         size.validate().unwrap();
+    }
+
+    #[test]
+    fn sun_params_round_trip() {
+        let sun = SunParams::default();
+        let json = serde_json::to_string(&sun).unwrap();
+        let back: SunParams = serde_json::from_str(&json).unwrap();
+        assert_eq!(sun, back);
+        sun.validate().unwrap();
+    }
+
+    #[test]
+    fn sun_params_reject_non_positive_radius() {
+        let sun = SunParams {
+            radius: 0.0,
+            illuminance: 1_000.0,
+        };
+        assert!(sun.validate().is_err());
     }
 }

@@ -4,6 +4,8 @@ A small 3D action-game prototype built with Rust and Bevy. It features a primiti
 fighter, third- and first-person cameras, remappable controls, shield blocking, sword combat, and
 training-dummy hit feedback.
 
+[AMENDED 2026-08-15]: The training ground has a sky sun. It is the Play-mode key light.
+
 ## Run
 
 Requirements:
@@ -31,7 +33,9 @@ Map builder:
 tools\launch_map_builder.bat
 ```
 
-or `cargo run --bin map-builder`. Levels save to `assets/levels/`. See
+or `cargo run --bin map-builder`. The window is titled World Maker; press `F1` for
+in-app help. Skelly (mini skeleton) sits in the corner with tips; he is not saved
+into the level. Levels save to `assets/levels/`. See
 [`docs/MAP_PIPELINE.md`](docs/MAP_PIPELINE.md).
 
 ## Default controls

@@ -3,6 +3,171 @@
 
 **Updated:** 2026-08-15
 
+## Active — Skelly (World Maker mascot)
+
+- `/caveman` still unavailable; used project docs then built Skelly after an explicit ask.
+- Clippy-style editor helper: mini cute skeleton, overlay camera (render layer 1), speech balloon.
+- Editor-only. Not a Yoleck placeable. Not saved into `.yol`. Not in Play.
+- Cargo was not run on this finish-up pass (user request).
+
+## Last 5 actions — Skelly
+
+1. Tip resolver + tests in `src/map/skelly.rs` (greeting, no-level, selection, brush, idle).
+2. Procedural chibi skeleton in `tools/map_builder/skelly_model.rs` (big skull, glow eyes, bandana, wave arm).
+3. Overlay viewport, look-at-cursor, poke/hide, idle bob/wave/talk in `tools/map_builder/skelly.rs`.
+4. Wired into `map-builder` startup/update. F1 help mentions clicking Skelly.
+5. Annotated MAP_PIPELINE, CHANGELOG, SUMMARY, ARCHITECTURE, World Maker README. Did not run cargo.
+
+## Next
+
+- Manual smoke: launch World Maker, open `training_ground.yol`, watch Skelly greet, select a wall, click him for another tip, Hide then reopen.
+- Optional later: `cargo fmt` / `cargo test --lib map::skelly` / `cargo check --bin map-builder`.
+
+## Out-of-Scope Observations — Skelly
+
+- Do not spawn Skelly in the game binary. He is World Maker chrome, not a level entity.
+
+## Active — World Maker UI
+
+- `/caveman` still unavailable; used project docs (no cargo this finish pass).
+- Map builder chrome is World Maker: gilt theme, HUD bars, F1 help, place palette,
+  brush shortcuts, hover tile, paint feedback, gizmo preview, inspector blurbs.
+- Walls/doors palette titles show `[WIP]` (layout only, no collision yet).
+- Did not run `cargo check` / `cargo fmt` (user asked not to).
+
+## Last 5 actions — World Maker UI
+
+1. Added `src/map/labels.rs` plus brush/surface display helpers.
+2. Rebuilt `tools/map_builder` UI (`theme.rs`, `ui.rs`, tools/shortcuts/gizmos).
+3. Inspector: type blurb, terrain fill, yaw snaps, sun copy.
+4. `[WIP]` on Wall/Door placeable titles.
+5. Annotated MAP_PIPELINE, CHANGELOG, SUMMARY, ARCHITECTURE, READMEs, launch bat.
+
+## Next
+
+- Manual smoke: open World Maker, load `training_ground.yol`, paint, place, Save, Play.
+- Optional: `cargo fmt` + `cargo check --bin map-builder` when ready.
+
+## Active — equipment menu
+
+- `/caveman` still unavailable; used project docs then built equipment after an explicit ask.
+- No equipment keybind or menu existed. Added `InputAction::Equipment` (default `I`) and
+  `src/equipment.rs` paper-doll + stow list for the starting kit.
+- Cargo was not run on this finish-up pass (user request).
+
+## Last 5 actions — equipment
+
+1. Confirmed bindings had no Equipment action and no in-game gear UI.
+2. Added remappable Equipment bind, Loadout, gilt panel, wear/stow, mesh hide.
+3. Attack requires sword; block requires shield. Cursor stays free while the panel is open.
+4. Amended STORY_SYSTEMS (SHIPPED starting-kit menu; loot still gated), SUMMARY, CHANGELOG.
+5. Did not add loot, extra items, or a general inventory. Did not run cargo.
+
+## Next
+
+- User smoke: Play, press `I`, stow sword/shield/loincloth, wear from Stowed, rebind in Settings.
+- Optional later: local `cargo check` / `cargo test equipment --lib`.
+
+## Out-of-Scope Observations — equipment pass
+
+- Head and Chest slots are empty on purpose. Do not fill them with placeholder armor.
+- Stow list is not a loot bag.
+
+## Completed — sun placeable
+
+- Shipped. User asked to skip cargo; no `cargo check` / `cargo test` this wrap-up.
+- Training ground has one `Sun` at `(28, 48, -44)` with radius `5.5` and illuminance `22000`.
+- Play: sun is the directional key light. Camera is HDR + bloom + sky fog. Warm ambient.
+- Builder: unique placeable, altitude knob, radius/illuminance sliders. Editor keeps its own fill light.
+
+## Last 5 actions — sun wrap-up
+
+1. Left runtime code as-is (`src/map/sun.rs`, schema, populate, seed `.yol`).
+2. Annotated ARCHITECTURE, README, My_Thoughts, MAP_PIPELINE, SUMMARY, CHANGELOG.
+3. Marked this scratchpad section complete. Did not run cargo.
+4. `/caveman` still unavailable.
+5. Did not touch equipment, skelly mascot, or other in-flight work.
+
+## Next
+
+- Manual Play: look toward the dummies; sun should sit in the sky with bloom.
+- Optional later: `cargo fmt` / `cargo check` when you want a compile pass.
+
+## Active — WIP badge rule in agents.md
+
+- `/caveman` still unavailable; used project docs then updated `agents.md`.
+- Rule: unfinished / placeholder / non-functional surfaces that could look finished
+  must show a visible `[WIP]` badge (or `// [WIP: …]` / `**WIP**` when not on screen).
+- Did not badge existing stubs in game/builder code this pass.
+
+## Last 5 actions — WIP badge rule
+
+1. Confirmed `/caveman` is not in this workspace.
+2. Read SUMMARY, SBOM, SCRATCHPAD, STYLE_GUIDE, SOURCE_OF_TRUTH, STORY_SYSTEMS, agents.md.
+3. Added Task Initiation step 7 plus an Incomplete / placeholder surfaces section.
+4. Annotated CHANGELOG; left STYLE_GUIDE comment prefixes as-is (content doc).
+5. No runtime code changes.
+
+## Next
+
+- Next time a stub is touched, apply `[WIP]` on the visible label.
+- Optional later: add WIP to STYLE_GUIDE comment prefixes if the user wants it there too.
+
+## Out-of-Scope Observations — WIP pass
+
+- Walls/doors still do not block movement and are not WIP-badged in the builder yet.
+- STYLE_GUIDE still lists only `TODO:` / `FIXME:` / `NOTE:`.
+
+## Active — sun placeable
+
+- `/caveman` still unavailable; used project docs + Bevy 0.14 bloom/fog/light APIs.
+- Added Yoleck `Sun` (`SunParams`) with emissive disc, corona, rings, flares.
+- Seeded in `training_ground.yol` at `(28, 48, -44)`. Play uses it as the key light.
+- Game camera: HDR, TonyMcMapface, threshold bloom, atmospheric fog. Warm ambient.
+
+[AMENDED 2026-08-15]: Wrapped up. Cargo skipped on request. See Completed — sun placeable.
+
+## Last 5 actions — sun
+
+1. Registered `Sun` entity type, editor sliders, and altitude knob.
+2. Built procedural sun mesh + directional light in `src/map/sun.rs`.
+3. Dropped a sun into `assets/levels/training_ground.yol`.
+4. Removed hardcoded play-mode directional light from `game.rs`.
+5. Docs: SCRATCHPAD, CHANGELOG, SUMMARY, MAP_PIPELINE.
+
+## Next
+
+- Launch Play and look toward the dummies; sun should sit in the sky with bloom.
+- Optional: raise/lower via the editor altitude knob, then save.
+
+[AMENDED 2026-08-15]: Next is a manual Play look, not more code.
+
+## Active — story / systems bible
+
+- `/caveman` still unavailable; used project docs then wrote `docs/STORY_SYSTEMS.md`.
+- North star captured: pirate-era survival + adventure tone + RPG + GW1 towns/henchmen/jobs +
+  boat ownership ladder. Everything except the training-arena slice is INTENT/OPEN/PROPOSED.
+- Design gate: agents ask before adding player-facing systems.
+
+## Last 5 actions — story / systems
+
+1. Read SUMMARY, SBOM, SCRATCHPAD, STYLE_GUIDE, SOURCE_OF_TRUTH, My_Thoughts, ARCHITECTURE, README.
+2. Confirmed no existing story bible; current build is a gilt melee training yard.
+3. Wrote `docs/STORY_SYSTEMS.md` with tags, pillars, catalog, and open questions.
+4. Pointed `agents.md`, SUMMARY, SOURCE_OF_TRUTH, My_Thoughts, CHANGELOG at the gate.
+5. Did not implement any new gameplay systems.
+
+## Next
+
+- User answers the open questions in STORY_SYSTEMS.md (title, supernatural, jobs vs ship roles,
+  first content slice, firearms, single-player).
+- Do not start ships/towns/survival code until a slice is named.
+
+## Out-of-Scope Observations — story pass
+
+- Existing Victorian-gilt UI vs Caribbean wood-and-canvas is unresolved on purpose.
+- "The Last Likeness" has no locked lore meaning yet.
+
 ## Active — git remote
 
 - Repo initialized on `main` (`525eef8`) and pushed to

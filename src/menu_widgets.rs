@@ -286,7 +286,7 @@ pub(crate) fn spawn_vertical_rule(parent: &mut ChildBuilder) {
     parent.spawn(NodeBundle {
         style: Style {
             width: Val::Px(1.0),
-            height: Val::Px(350.0),
+            height: Val::Px(390.0),
             ..default()
         },
         background_color: BackgroundColor(GILT_DIM),
