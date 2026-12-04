@@ -1,37 +1,29 @@
-# dependencies (bun install)
-node_modules
-
 # Rust build output
-target/
+/target/
 
-# output
-out
-dist
+# Bun / Node dependencies and generated output
+/node_modules/
+/dist/
+/out/
 *.tgz
-
-# code coverage
-coverage
-*.lcov
-
-# logs
-logs
-_.log
-report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
-
-# dotenv environment variable files
-.env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
-
-# caches
-.eslintcache
-.cache
 *.tsbuildinfo
 
-# IntelliJ based IDEs
-.idea
+# Test and coverage output
+/coverage/
+*.lcov
 
-# Finder (MacOS) folder config
+# Logs and reports
+/logs/
+*.log
+report.*.*.*.*.json
+
+# Local environment files
+.env
+.env.*.local
+
+# Caches and editor / OS files
+.cache/
+.eslintcache
+.idea/
 .DS_Store
+Thumbs.db
